@@ -1,5 +1,5 @@
 run_gr <- function(df, delta = 0.1, min_events = 100) {
-  eq <- df |> filter(type == "earthquake", is.finite(mag), !is.na(mag_type),
+  eq <- df |> filter(type == "earthquake", is.finite(magnitude), !is.na(mag_type),
                      mag_type != "")
   curves <- tibble()
   results <- tibble()
@@ -11,7 +11,7 @@ run_gr <- function(df, delta = 0.1, min_events = 100) {
       events <- in_region(eq, filter(regions, region == region_name))
     }
     frequencies <- events |>
-      count(mag_type, bin = round(mag / delta), name = "events") |>
+      count(mag_type, bin = round(magnitude / delta), name = "events") |>
       arrange(bin)
 
     for (scale in unique(as.character(frequencies$mag_type))) {

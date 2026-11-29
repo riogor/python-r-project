@@ -3,7 +3,7 @@ run_classification <- function(df, negative_ratio = 5, trees = 200, rounds = 100
   classes <- c("earthquake", "explosion")
   data <- valid_locations(df) |>
     filter(type %in% c("earthquake", "quarry blast", "explosion", "mining explosion"),
-           is.finite(mag), is.finite(depth)) |>
+           is.finite(magnitude), is.finite(depth)) |>
     drop_na(id, time) |> distinct(id, .keep_all = TRUE) |>
     mutate(event_class = factor(if_else(type == "earthquake", "earthquake", "explosion"),
                                 levels = classes),
@@ -12,7 +12,7 @@ run_classification <- function(df, negative_ratio = 5, trees = 200, rounds = 100
            hour_sin = sin(2 * pi * hm / 24), hour_cos = cos(2 * pi * hm / 24),
            weekday_sin = sin(2 * pi * (wday(time, week_start = 1) - 1) / 7),
            weekday_cos = cos(2 * pi * (wday(time, week_start = 1) - 1) / 7)) |>
-    select(id, event_class, mag, depth, latitude, longitude, year,
+    select(id, event_class, magnitude, depth, latitude, longitude, year,
            hour_sin, hour_cos, weekday_sin, weekday_cos)
 
   if (any(table(data$event_class) < 5)) stop("Not enough events in both classes.")

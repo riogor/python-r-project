@@ -15,7 +15,7 @@ make_events <- function(n, lat, lon, label = "earthquake", start = "1999-01-01",
                         span_days = 8000) {
   tibble(
     latitude = rnorm(n, lat, 0.12), longitude = rnorm(n, lon, 0.12),
-    mag = round(2 + rexp(n, 1.8), 1), depth = runif(n, 1, 40),
+    magnitude = round(2 + rexp(n, 1.8), 1), depth = runif(n, 1, 40),
     time = as.POSIXct(start, tz = "UTC") + runif(n, 0, span_days * 86400),
     type = label, status = "reviewed", net = "synthetic", mag_type = "ml",
     tsunami = 0L, rms = 0.2, nst = 10L, dmin = 0.5, gap = 50,
@@ -25,9 +25,9 @@ make_events <- function(n, lat, lon, label = "earthquake", start = "1999-01-01",
 }
 sequence <- function(lat, lon, start) {
   main <- make_events(1, lat, lon, start = start, span_days = 0) |>
-    mutate(latitude = lat, longitude = lon, mag = 9, mag_type = "mw")
+    mutate(latitude = lat, longitude = lon, magnitude = 9, mag_type = "mw")
   after <- make_events(150, lat, lon, start = start, span_days = 90) |>
-    mutate(mag = 4.5 + mag / 10,
+    mutate(magnitude = 4.5 + magnitude / 10,
            time = as.POSIXct(start, tz = "UTC") +
              (exp(runif(n(), 0.01, log(89))) - 1) * 86400)
   bind_rows(main, after)
@@ -43,7 +43,7 @@ raw <- bind_rows(
          year = year(time), month = month(time), day = day(time),
          hour = hour(time), minute = minute(time), second = second(time))
 raw$rms[1] <- NA_real_
-raw$mag[2] <- NA_real_
+raw$magnitude[2] <- NA_real_
 raw$depth[3] <- NA_real_
 
 # Exercise CSV input as well as preprocessing.

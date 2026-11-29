@@ -28,7 +28,7 @@ inspect_catalog <- function(df) {
 }
 
 preprocess_catalog <- function(df) {
-  required <- c("id", "time", "latitude", "longitude", "depth", "mag",
+  required <- c("id", "time", "latitude", "longitude", "depth", "magnitude",
                 "mag_type", "type", "status", "net", "tsunami")
   stopifnot(all(required %in% names(df)))
   stopifnot(inherits(df$time, "POSIXct"))

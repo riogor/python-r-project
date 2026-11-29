@@ -9,7 +9,7 @@ run_clustering <- function(df, max_events = 20000, eps_km = 25, min_pts = 10) {
 
   for (region_name in c("Japan", "Chile")) {
     box <- regions |> filter(region == region_name)
-    data <- in_region(eq, box) |> select(id, latitude, longitude, depth, mag)
+    data <- in_region(eq, box) |> select(id, latitude, longitude, depth, magnitude)
     available <- nrow(data)
     if (available < min_pts) next
     data <- sample_rows(data, max_events)

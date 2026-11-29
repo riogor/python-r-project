@@ -1,5 +1,5 @@
 run_omori <- function(df, days = 90, min_mag = 4.5) {
-  eq <- valid_locations(df) |> filter(type == "earthquake", !is.na(time), is.finite(mag))
+  eq <- valid_locations(df) |> filter(type == "earthquake", !is.na(time), is.finite(magnitude))
   events <- tribble(
     ~sequence, ~date,        ~south, ~north, ~west, ~east, ~radius_km,
     "Tohoku",  "2011-03-11",      34,     42,   139,   145,        500,
@@ -15,8 +15,8 @@ run_omori <- function(df, days = 90, min_mag = 4.5) {
     box <- events[i, ]
     start <- as.POSIXct(box$date, tz = "UTC")
     main <- in_region(eq, box) |>
-      filter(time >= start, time < start + 86400, mag >= 8) |>
-      slice_max(mag, n = 1, with_ties = FALSE)
+      filter(time >= start, time < start + 86400, magnitude >= 8) |>
+      slice_max(magnitude, n = 1, with_ties = FALSE)
 
     if (nrow(main) == 0) {
       results <- bind_rows(results, tibble(sequence = box$sequence, status = "mainshock_missing"))
@@ -24,7 +24,7 @@ run_omori <- function(df, days = 90, min_mag = 4.5) {
     }
 
     after <- eq |>
-      filter(time > main$time, time < main$time + days * 86400, mag >= min_mag,
+      filter(time > main$time, time < main$time + days * 86400, magnitude >= min_mag,
              !is.na(mag_type), mag_type != "",
              distance_km(latitude, longitude, main$latitude, main$longitude) <= box$radius_km)
     # Select the most common magnitude scale in the sequence.
@@ -55,7 +55,7 @@ run_omori <- function(df, days = 90, min_mag = 4.5) {
 
     results <- bind_rows(results, tibble(
       sequence = box$sequence, main_id = main$id, main_time = main$time,
-      main_mag = main$mag, latitude = main$latitude, longitude = main$longitude,
+      main_mag = main$magnitude, latitude = main$latitude, longitude = main$longitude,
       radius_km = box$radius_km, min_mag = min_mag, mag_type = scale, days = days,
       n_aftershocks = nrow(after), n_fit = sum(fit_data$events),
       K = pars[1], c = pars[2], p = pars[3],
