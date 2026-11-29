@@ -55,7 +55,7 @@ stopifnot(nrow(df) == nrow(raw), is.logical(df$tsunami), is.factor(df$type),
           inherits(df$time, "POSIXct"), "id" %in% names(df),
           !"nst" %in% names(df), sum(is.na(df$rms)) == 1L,
           abs(distance_km(0, 1, 0, 0) - 111.195) < 0.1)
-time_step("eda", run_eda(df))
+eda_plots <- time_step("eda", run_eda(df, show_plots = FALSE))
 time_step("gr", run_gr(df, min_events = 15))
 time_step("omori", run_omori(df))
 scores <- time_step("ml", run_classification(df, trees = 10, rounds = 10, threads = 1))
@@ -87,5 +87,7 @@ stopifnot(nrow(gr) > 0, any(gr$method == "Mc" & is.finite(gr$b_value)),
           all(clusters$cluster >= 0),
           all(is.finite(forecast$mae)),
           file.exists(file.path(results_dir, "benchmark.csv")),
-          file.exists(file.path(results_dir, "eda_world.png")))
+          all(file.exists(file.path(results_dir, paste0(names(eda_plots), ".png")))),
+          length(eda_plots) == 11,
+          length(list.files(results_dir, pattern = "^eda_.*[.]csv$")) == 0)
 message("Smoke test passed.")
