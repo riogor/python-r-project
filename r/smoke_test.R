@@ -95,19 +95,14 @@ stopifnot(nrow(gr) > 0, any(gr$method == "Mc" & is.finite(gr$b_value)),
 # All analyses contribute to one report, with one page per saved PNG.
 png_paths <- list.files(results_dir, pattern = "[.]png$", full.names = TRUE)
 report_path <- file.path(results_dir, "all_plots.pdf")
-# Cairo writes page dictionaries outside compressed content streams.
-pdf_pages <- function(path) {
-  bytes <- readBin(path, "raw", n = file.info(path)$size)
-  length(grepRaw("/Type /Page", bytes, fixed = TRUE, all = TRUE)) -
-    length(grepRaw("/Type /Pages", bytes, fixed = TRUE, all = TRUE))
-}
 stopifnot(length(png_paths) > 0,
           setequal(names(pdf_plots), tools::file_path_sans_ext(basename(png_paths))),
           identical(list.files(results_dir, pattern = "[.]pdf$"), "all_plots.pdf"),
           file.info(report_path)$size > 0,
           identical(readBin(report_path, "raw", n = 5L), charToRaw("%PDF-")),
-          pdf_pages(report_path) == length(png_paths),
+          qpdf::pdf_length(report_path) == length(png_paths),
           "pdf" %in% read_result("benchmark")$stage)
+message("PDF report: ", qpdf::pdf_length(report_path), " pages in one file.")
 
 # A list produces a multipage PDF without leaving a device open.
 original_results_dir <- results_dir
@@ -115,7 +110,7 @@ results_dir <- tempdir()
 device_before <- dev.cur()
 save_pdf(eda_plots[1:2], "smoke_multipage")
 stopifnot(dev.cur() == device_before,
-          pdf_pages(file.path(results_dir, "smoke_multipage.pdf")) == 2)
+          qpdf::pdf_length(file.path(results_dir, "smoke_multipage.pdf")) == 2)
 
 # on.exit() must also close the PDF device when printing a plot fails.
 print.pdf_error_test <- function(x, ...) stop("Expected PDF render error")

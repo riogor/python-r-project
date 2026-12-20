@@ -113,7 +113,10 @@ save_pdf(pdf_plots, "all_plots")
 
 ## Тестирование
 
+Для проверки количества страниц нужен пакет `qpdf` (только для тестов):
+
 ```bash
+Rscript -e 'install.packages("qpdf", repos = "https://cloud.r-project.org")'
 Rscript r/smoke_test.R
 ```
 

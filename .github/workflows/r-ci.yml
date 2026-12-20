@@ -39,5 +39,6 @@ jobs:
             any::yardstick
             any::dbscan
             any::sf
+            any::qpdf
       - name: Run R smoke test
         run: Rscript r/smoke_test.R
