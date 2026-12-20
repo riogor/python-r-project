@@ -8,9 +8,25 @@ save_table <- function(data, name) {
   write_csv(data, file.path(results_dir, paste0(name, ".csv")))
 }
 
+save_pdf <- function(plots, filename) {
+  cairo_pdf(
+    file.path(results_dir, paste0(filename, ".pdf")),
+    width = 10,
+    height = 7,
+    onefile = TRUE
+  )
+
+  on.exit(dev.off())
+
+  for (p in plots) {
+    print(p)
+  }
+}
+
 save_plot <- function(plot, name, width = 9, height = 5) {
   ggsave(file.path(results_dir, paste0(name, ".png")), plot,
          width = width, height = height, dpi = 130, bg = "white")
+  save_pdf(list(plot), name)
 }
 
 regions <- tribble(

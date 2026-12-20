@@ -66,7 +66,7 @@ run_eda <- function(df, show_plots = interactive()) {
          subtitle = paste("Pearson correlation:", round(correlation, 3)),
          x = "Depth (km)", y = "Magnitude")
 
-  # Show graphs in VS Code and save PNG files. No EDA CSV exports.
+  # Show graphs in VS Code and save PNG/PDF files. No EDA CSV exports.
   for (name in names(plots)) {
     if (show_plots) print(plots[[name]])
     height <- if (name %in% c("eda_missing", "eda_event_types", "eda_magnitude_types",

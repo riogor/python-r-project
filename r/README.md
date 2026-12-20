@@ -49,9 +49,24 @@ run_gr(df)
 | `07_benchmark.R` | Время выполнения |
 | `08_monthly_forecast.R` | Дополнительный прогноз числа событий за месяц |
 
-CSV и PNG сохраняются в `results/r/` (EDA сохраняет только PNG).
+CSV, PNG и PDF сохраняются в `results/r/` (EDA сохраняет только PNG и PDF).
+Каждый вызов `save_plot()` создаёт PNG и одноимённый PDF: например,
+`gr_curves.png` и `gr_curves.pdf`. Это относится ко всем графикам EDA,
+Gutenberg–Richter, Омори–Уцу, классификации, DBSCAN и прогноза.
+PDF создаётся через `cairo_pdf()` размером 10 × 7 дюймов.
 В интерактивной R-консоли `run_eda(df)` также показывает графики.
 В Git CSV и результаты не коммитятся.
+
+Несколько графиков можно собрать в один многостраничный PDF через `save_pdf()`:
+
+```r
+source("r/02_eda.R")
+plots <- run_eda(df)
+save_pdf(plots, "eda_all")  # results/r/eda_all.pdf: один график на страницу
+```
+
+Путь к PDF также учитывает `POSEIDON_RESULTS`. Отдельные PNG сохраняют размеры,
+указанные в `save_plot()`.
 
 ## Правила для сравнения с Python
 
@@ -97,7 +112,9 @@ Rscript r/smoke_test.R
 ```
 
 GitHub Actions запускает этот тест на маленьком синтетическом каталоге,
-а не на полном POSEIDON.
+а не на полном POSEIDON. Тест проверяет, что для каждого PNG создан непустой PDF
+с корректной сигнатурой, а `save_pdf()` принимает список графиков и закрывает
+графическое устройство даже при ошибке печати.
 
 Источники: [USGS ComCat](https://earthquake.usgs.gov/data/comcat/data-eventterms.php),
 [Ogata & Yamashina (1986)](https://doi.org/10.4294/jpe1952.34.187),

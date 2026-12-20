@@ -90,4 +90,25 @@ stopifnot(nrow(gr) > 0, any(gr$method == "Mc" & is.finite(gr$b_value)),
           all(file.exists(file.path(results_dir, paste0(names(eda_plots), ".png")))),
           length(eda_plots) == 11,
           length(list.files(results_dir, pattern = "^eda_.*[.]csv$")) == 0)
+
+# Every analysis uses save_plot(), so each PNG must have a matching PDF.
+png_paths <- list.files(results_dir, pattern = "[.]png$", full.names = TRUE)
+pdf_paths <- sub("[.]png$", ".pdf", png_paths)
+stopifnot(length(png_paths) > 0, all(file.exists(pdf_paths)),
+          all(file.info(pdf_paths)$size > 0),
+          all(vapply(pdf_paths, function(path) {
+            identical(readBin(path, "raw", n = 5L), charToRaw("%PDF-"))
+          }, logical(1))))
+
+# A list produces a multipage PDF without leaving a device open.
+device_before <- dev.cur()
+save_pdf(eda_plots[1:2], "smoke_multipage")
+stopifnot(dev.cur() == device_before,
+          file.info(file.path(results_dir, "smoke_multipage.pdf"))$size > 0)
+
+# on.exit() must also close the PDF device when printing a plot fails.
+print.pdf_error_test <- function(x, ...) stop("Expected PDF render error")
+error <- try(save_pdf(list(structure(list(), class = "pdf_error_test")),
+                      "smoke_error"), silent = TRUE)
+stopifnot(inherits(error, "try-error"), dev.cur() == device_before)
 message("Smoke test passed.")
