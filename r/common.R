@@ -3,6 +3,7 @@ library(lubridate)
 
 results_dir <- Sys.getenv("POSEIDON_RESULTS", "results/r")
 dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
+pdf_plots <- list()
 
 save_table <- function(data, name) {
   write_csv(data, file.path(results_dir, paste0(name, ".csv")))
@@ -26,7 +27,8 @@ save_pdf <- function(plots, filename) {
 save_plot <- function(plot, name, width = 9, height = 5) {
   ggsave(file.path(results_dir, paste0(name, ".png")), plot,
          width = width, height = height, dpi = 130, bg = "white")
-  save_pdf(list(plot), name)
+  pdf_plots[[name]] <<- plot
+  invisible(NULL)
 }
 
 regions <- tribble(

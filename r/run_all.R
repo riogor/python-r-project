@@ -30,4 +30,7 @@ invisible(gc())
 for (stage in requested) {
   time_step(stage, stages[[stage]](df))
 }
+if (length(pdf_plots) > 0) {
+  time_step("pdf", save_pdf(pdf_plots, "all_plots"))
+}
 save_benchmark()
