@@ -1,3 +1,49 @@
+cluster_map <- function(assignments) {
+  countries <- unique(assignments$region)
+  region_map <- function(name) {
+    box <- filter(regions, region == name)
+    # Leave room for the Pacific and the Andes beside Chile's long coastline.
+    pad <- if (name == "Chile") 4 else 1
+    lon <- c(box$west - pad, box$east + pad)
+    lat <- c(box$south - 1, box$north + 1)
+    land <- map_data("world", xlim = lon + c(-1, 1), ylim = lat + c(-1, 1), lforce = "e")
+    events <- assignments |> filter(region == name) |>
+      mutate(panel = paste(region, dimension))
+
+    ggplot(events, aes(longitude, latitude)) +
+      geom_polygon(data = land, aes(long, lat, group = group, fill = region == name),
+                   colour = "#536B73", linewidth = 0.3, inherit.aes = FALSE) +
+      scale_fill_manual(values = c("FALSE" = "#F2F1EB", "TRUE" = "#DCE6D6"), guide = "none") +
+      annotate("rect", xmin = box$west, xmax = box$east, ymin = box$south, ymax = box$north,
+               fill = NA, colour = "#537C96", linetype = "dashed", linewidth = 0.35) +
+      geom_point(data = filter(events, cluster == 0), colour = "grey45", size = 0.4,
+                 stroke = 0, alpha = 0.6) +
+      geom_point(data = filter(events, cluster > 0), aes(colour = factor(cluster)),
+                 size = 0.6, stroke = 0, show.legend = FALSE) +
+      facet_wrap(~panel, ncol = if (name == "Japan" && length(countries) == 2) 1 else 2) +
+      coord_fixed(1 / cos(mean(lat) * pi / 180), xlim = lon, ylim = lat, expand = FALSE) +
+      labs(x = NULL, y = NULL) +
+      theme(panel.background = element_rect(fill = "#E8F3F8", colour = NA),
+            panel.grid = element_blank(), strip.text = element_text(face = "bold"))
+  }
+
+  key <- labs(title = "DBSCAN earthquake clusters",
+              subtitle = "Coloured points: clusters     Grey points: noise     Dashed line: study area")
+  if (length(countries) == 1) return(region_map(countries[1]) + key)
+
+  # Measure the panels without opening Rplots.pdf in non-interactive sessions.
+  pdf(NULL)
+  on.exit(dev.off())
+  # Stack the two Japan maps next to the two tall Chile maps on one page.
+  ggplot() +
+    annotation_custom(ggplotGrob(region_map("Japan")), xmin = 0, xmax = 0.4) +
+    annotation_custom(ggplotGrob(region_map("Chile")), xmin = 0.4, xmax = 1) +
+    coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) +
+    key +
+    theme_void(base_size = 12) +
+    theme(plot.margin = margin(12, 12, 12, 12), plot.title = element_text(face = "bold"))
+}
+
 run_clustering <- function(df, max_events = 20000, eps_km = 25, min_pts = 10) {
   eq <- valid_locations(df) |>
     filter(type == "earthquake", is.finite(depth)) |>
@@ -65,13 +111,7 @@ run_clustering <- function(df, max_events = 20000, eps_km = 25, min_pts = 10) {
     facet_grid(region ~ dimension, scales = "free")
   save_plot(p, "dbscan_knn", 10, 7)
 
-  p <- ggplot(assignments, aes(longitude, latitude)) +
-    geom_point(data = filter(assignments, cluster == 0), colour = "grey80", size = 0.3) +
-    geom_point(data = filter(assignments, cluster > 0), aes(colour = factor(cluster)),
-               size = 0.5, show.legend = FALSE) +
-    facet_wrap(~region + dimension, scales = "free") +
-    labs(title = "DBSCAN clusters (grey: noise)")
-  save_plot(p, "dbscan_clusters", 11, 9)
+  save_plot(cluster_map(assignments), "dbscan_clusters", 11, 9)
 
   p <- ggplot(filter(results, eps_km == .env$eps_km),
               aes(dimension, clusters, fill = dimension)) +
