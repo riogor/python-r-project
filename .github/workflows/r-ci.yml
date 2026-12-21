@@ -15,6 +15,28 @@ permissions:
   contents: read
 
 jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build Ubuntu image and test R in Docker
+        run: bash r/docker.sh --test
+      - name: Check CSV input and exported files on the host
+        run: |
+          cat > poseidon.csv <<'CSV'
+          id,time,latitude,longitude,depth,magnitude,mag_type,type,status,net,tsunami
+          a,2020-01-01T00:00:00Z,38,142,10,6.1,mw,earthquake,reviewed,us,0
+          b,2021-01-01T00:00:00Z,37,141,20,5.1,mw,earthquake,reviewed,us,0
+          CSV
+          bash r/docker.sh eda
+          test -s results/r/all_plots.pdf
+          test -s results/r/eda_world.png
+          test -s results/r/benchmark.csv
+          test -O results/r/all_plots.pdf
+
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 30
